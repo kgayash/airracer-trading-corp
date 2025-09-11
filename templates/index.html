@@ -1,0 +1,151 @@
+<!-- Krrish Gayash -->
+<!-- Age: 11 -->
+<!-- Airacer Trading Corporation -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0"> -->
+    <title>Document</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+
+
+</head>
+<body>
+    <div class="heading-container">
+        <h1>Airacer Trading Corporation</h1>
+    </div>
+
+    <!-- Creating table with columns User Portfolio , Stock Exchange, and Financial Bulletin -->
+
+    <table border="1">
+        <thead>
+          <tr>
+            <th style="width: 30cm;">USER PORTFOLIO</th>
+            <th style="width: 50cm;">STOCK EXCHANGE</th>
+            <th style="width: 70cm;">FINANCIAL BULLETIN</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+            <!-- User has to fill out form to buy stock -->
+              <form>
+                <label for="name">Investor Name:</label><br>
+                <input type="text" id="name" name="name" required><br><br>
+      
+                <label for="company">Company:</label><br>
+                <input type="text" id="company" name="company" style="font-family: 'Courier New', Courier, monospace" required><br><br>
+      
+                <label for="invest">Invest Price:</label><br>
+                <input type="number" id="invest" name="invest" required><br><br>
+      
+                <button type="button" id="btn2">Buy Stocks</button><br><br>
+                <button style="background-color: lightblue" onclick="clearPortfolio()">Reset Database Shares</button>
+      
+                <p class="money_portfolio"></p>
+              </form>
+            </td>
+            <td class="stock_information"></td>
+            <td>
+                <!-- <h2>Stock News Bulletin</h2> -->
+                <ul class="bulletin">
+                    <!-- {% for headline in headlines %}
+                    <li>.{{ headline }}</li>
+                    {% endfor %} -->
+                </ul>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      
+    
+
+</body>
+
+<script>
+
+    function shareClicked() {
+
+        // Storing user's inputs in form in variables
+
+        console.log("In shareClicked")
+        const name = document.getElementById("name")
+        const company = document.getElementById("company")
+        const invest_price = parseFloat(document.getElementById("invest").value)
+
+        let my_name = name.value
+        let my_company = company.value
+        let my_invest = invest_price
+
+        fetch('/stock_exchange' , { // Using fetch to send data to backend
+                method: "POST",
+                headers: {
+                'Content-Type': 'application/json'
+            },
+                body: JSON.stringify({"name":my_name, "company":my_company, "invest":my_invest}) // Performing JSON stringify on data to send it to backend
+            })
+        .then(e => {
+            console.log("Success")
+            return (e.json())
+            
+        }).then(data => { // Getting processed data back from backend
+        console.log("In fetch")
+        console.log((data.data))
+        // alert("Added",data.name,"");
+
+        document.querySelector(".money_portfolio").innerHTML=""
+        for (const stock of data.history) {
+            document.querySelector(".money_portfolio").innerHTML += JSON.stringify(stock) // Adding data from backend into user portfolio column in table
+        }
+
+
+        const newsList = document.querySelector(".bulletin"); // Forming bulletin column data
+        newsList.innerHTML = "";
+
+        data.headlines.forEach(headline => { // Running through bulletin items and formatting with bullet points using "li"
+        const li = document.createElement("li");
+        li.textContent = headline;
+        newsList.appendChild(li);
+        });
+
+        const stockInfoList = document.querySelector(".stock_information"); // Forming stock info column data
+        stockInfoList.innerHTML = ""; // Clear previous content
+
+        Object.entries(data.stock_info).forEach(([ticker, info]) => { // Running through stock info items and formatting with bullet points using "li"
+        const li = document.createElement("li");
+        li.innerHTML = `<strong>${ticker}:</strong><br> // All info for the company's stock
+                  Name: ${info.name}<br>
+                  Price: ${info.price}<br>
+                  Market Cap: ${info.market_cap}<br>
+                  Volume: ${info.volume}`;
+        stockInfoList.appendChild(li);
+        });
+
+        
+})      
+        .catch(error => {
+            console.error(error)
+        }) 
+    }
+
+    function clearPortfolio() { // Function to clear the user portfolio column
+        fetch('/stock_exchange', {
+        method: "POST",
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clear: true })
+    }).then(() => {
+        alert("Portfolio reset.")
+    });
+    }
+    
+    // Checking for button clicks and calling respective functions
+    const btn2 = document.getElementById("btn2")
+    const btn1 = document.getElementById("btn1")
+
+    btn2.addEventListener("click" , shareClicked)
+
+</script>
+</body>
+</html>
